@@ -2,7 +2,7 @@
  * Radiation Watch map card: all probes of the BfS ODL network on a map,
  * coloured by the thresholds of the integration.
  */
-const RW_VERSION = "0.1.1";
+const RW_VERSION = "0.1.2";
 const RW_STATIC = "/radiation_watch/static";
 const RW_COLORS = { normal: "#2e9d4f", elevated: "#e8b400", high: "#ef7b10", alert: "#d32f2f", off: "#9aa0a6" };
 const RW_REFRESH_MS = 5 * 60 * 1000;
@@ -26,6 +26,7 @@ const RW_TEXT = {
     view: "View", view_cluster: "Germany, grouped", view_radius: "Around home",
     radius: "Radius (km)", height_px: "Height (px)", card_title: "Title", show_stations: "Show my probes below the map",
     show_explanation: "Explain the thresholds below the legend",
+    zoom: "Zoom in on home (levels, Germany view)",
     explain: "Normal in Germany is about {low}–{top} µSv/h, a little more in the mountains. Rain can raise the value above {el} for a few hours because it washes natural radon out of the air. The thresholds are a guide, not an official warning: the BfS compares each probe with its own usual value.",
   },
   de: {
@@ -46,6 +47,7 @@ const RW_TEXT = {
     view: "Ansicht", view_cluster: "Deutschland, gebündelt", view_radius: "Umkreis um Zuhause",
     radius: "Radius (km)", height_px: "Höhe (px)", card_title: "Titel", show_stations: "Meine Messstellen unter der Karte zeigen",
     show_explanation: "Schwellen unter der Legende erklären",
+    zoom: "Auf Zuhause zoomen (Stufen, Deutschland-Ansicht)",
     explain: "Normal sind in Deutschland etwa {low}–{top} µSv/h, im Gebirge etwas mehr. Regen kann den Wert für einige Stunden über {el} heben, weil er natürliches Radon aus der Luft wäscht. Die Schwellen sind eine Orientierung, keine amtliche Warnung: Das BfS vergleicht jede Messstelle mit ihrem eigenen üblichen Wert.",
   },
 };
@@ -106,6 +108,7 @@ class RadiationMapCard extends HTMLElement {
             { value: "radius", label: "Umkreis um Zuhause / Around home" },
           ] } },
         },
+        { name: "zoom", selector: { number: { min: 0, max: 4, step: 0.5, mode: "box" } } },
         { name: "radius", selector: { number: { min: 10, max: 500, step: 10, mode: "box", unit_of_measurement: "km" } } },
         { name: "height", selector: { number: { min: 200, max: 1200, step: 20, mode: "box", unit_of_measurement: "px" } } },
         { name: "show_stations", selector: { boolean: {} } },
@@ -114,6 +117,7 @@ class RadiationMapCard extends HTMLElement {
       computeLabel: (schema, hass) => rwText(hass, {
         title: "card_title", view: "view", radius: "radius", height: "height_px", show_stations: "show_stations",
         show_explanation: "show_explanation",
+        zoom: "zoom",
       }[schema.name] || schema.name),
     };
   }
@@ -127,10 +131,11 @@ class RadiationMapCard extends HTMLElement {
       height: Number(config.height) > 0 ? Number(config.height) : 400,
       show_stations: config.show_stations !== false,
       show_explanation: config.show_explanation !== false,
+      zoom: Number.isFinite(Number(config.zoom)) && config.zoom !== null && config.zoom !== "" ? Math.max(0, Math.min(4, Number(config.zoom))) : 1,
       title: config.title,
     };
     const prev = this._viewKey;
-    this._viewKey = `${view}:${this._config.radius}`;
+    this._viewKey = `${view}:${this._config.radius}:${this._config.zoom}`;
     if (prev && prev !== this._viewKey) this._fitted = false;
     if (this._map) this._render(true);
     if (this._root) this._applyHeight();
@@ -402,7 +407,11 @@ class RadiationMapCard extends HTMLElement {
       this._fitted = true;
       map.invalidateSize();
       if (this._circle) map.fitBounds(this._circle.getBounds(), { padding: [10, 10], animate: false });
-      else map.fitBounds([[47.2, 5.8], [55.1, 15.1]], { animate: false });
+      else {
+        // Fit Germany, then zoom in on home by the configured number of levels.
+        map.fitBounds([[47.2, 5.8], [55.1, 15.1]], { animate: false });
+        if (this._config.zoom > 0) map.setView(home, map.getZoom() + this._config.zoom, { animate: false });
+      }
     }
 
     const active = shown.filter((s) => s.a && s.v != null);

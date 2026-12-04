@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "radiation_watch"
-VERSION: Final = "0.1.1"
+VERSION: Final = "0.1.2"
 
 CARD_URL: Final = f"/{DOMAIN}/radiation-map-card.js"
 STATIC_URL: Final = f"/{DOMAIN}/static"

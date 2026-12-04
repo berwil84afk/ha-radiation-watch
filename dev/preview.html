@@ -35,13 +35,14 @@
     <button id="test">Testwerte</button>
     <button id="fail">BfS-Ausfall</button>
     <button id="explain">Erklärung an/aus</button>
+    <select id="zoom"><option value="0">zoom 0</option><option value="1" selected>zoom 1</option><option value="2">zoom 2</option></select>
   </div>
   <div id="slot"></div>
   <div id="log"></div>
 </div>
 <script>
 const BFS = "https://www.imis.bfs.de/ogc/opendata/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=opendata:odlinfo_odl_1h_latest&outputFormat=application/json";
-const state = { test: false, fail: false, dark: false, explain: true };
+const state = { test: false, fail: false, dark: false, explain: true, zoom: 1 };
 let features = null;
 
 async function bfs() {
@@ -88,7 +89,7 @@ function mount() {
   const slot = document.getElementById("slot");
   slot.innerHTML = "";
   const card = document.createElement("radiation-map-card");
-  card.setConfig({ view: document.getElementById("view").value, radius: 100, show_explanation: state.explain });
+  card.setConfig({ view: document.getElementById("view").value, radius: 100, show_explanation: state.explain, zoom: state.zoom });
   slot.appendChild(card);
   card.hass = { ...hass, themes: { darkMode: state.dark } };
   card.addEventListener("hass-more-info", (e) => {
@@ -105,6 +106,7 @@ document.getElementById("home").onchange = (e) => {
 document.getElementById("lang").onchange = (e) => { hass.locale = { language: e.target.value }; hass.language = e.target.value; mount(); };
 document.getElementById("dark").onclick = () => { state.dark = !state.dark; document.body.classList.toggle("dark", state.dark); mount(); };
 document.getElementById("test").onclick = () => { state.test = !state.test; mount(); };
+document.getElementById("zoom").onchange = (e) => { state.zoom = Number(e.target.value); mount(); };
 document.getElementById("explain").onclick = () => { state.explain = !state.explain; mount(); };
 document.getElementById("fail").onclick = () => { state.fail = !state.fail; mount(); };
 

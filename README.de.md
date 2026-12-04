@@ -64,6 +64,7 @@ type: custom:radiation-map-card
 | Option | Voreinstellung | Bedeutung |
 |---|---|---|
 | `view` | `cluster` | `cluster`: ganz Deutschland, nahe Messstellen gebündelt. Jedes Bündel zeigt den **höchsten Wert** darin und nimmt dessen Farbe an, so fällt eine erhöhte Messstelle sofort auf. Ein Klick zoomt hinein. `radius`: nur die Messstellen im Umkreis um dein Zuhause. |
+| `zoom` | `1` | Für `view: cluster`: so viele Zoomstufen näher an dein Zuhause, ausgehend von ganz Deutschland. `0` zeigt ganz Deutschland. |
 | `radius` | `100` | Radius in km für `view: radius` |
 | `height` | `400` | Höhe der Karte in Pixeln |
 | `title` | Strahlung | Titel der Karte |

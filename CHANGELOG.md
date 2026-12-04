@@ -4,6 +4,11 @@
 
 All notable changes to Radiation Watch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-04
+
+### Changed
+- Map card: the Germany view now starts one zoom level closer, centred on your home. The new option `zoom` sets how many levels (default `1`); `zoom: 0` shows all of Germany as before.
+
 ## [0.1.1] - 2026-12-04
 
 ### Fixed

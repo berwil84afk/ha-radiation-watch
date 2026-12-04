@@ -4,6 +4,11 @@
 
 Alle nennenswerten Änderungen an Radiation Watch. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionen folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.1.2] - 2026-12-04
+
+### Geändert
+- Kartenkarte: Die Deutschland-Ansicht startet jetzt eine Zoomstufe näher, zentriert auf dein Zuhause. Die neue Option `zoom` legt fest, wie viele Stufen (Voreinstellung `1`); mit `zoom: 0` siehst du wie bisher ganz Deutschland.
+
 ## [0.1.1] - 2026-12-04
 
 ### Behoben

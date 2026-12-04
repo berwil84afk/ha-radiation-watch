@@ -64,6 +64,7 @@ type: custom:radiation-map-card
 | Option | Default | Meaning |
 |---|---|---|
 | `view` | `cluster` | `cluster`: all of Germany, nearby probes grouped. Each group shows the **highest value** in it and takes its colour, so a raised probe stands out at first glance. Click a group to zoom in. `radius`: only the probes around your home. |
+| `zoom` | `1` | For `view: cluster`: zoom in on your home by this many levels from the view of all of Germany. `0` shows all of Germany. |
 | `radius` | `100` | Radius in km for `view: radius` |
 | `height` | `400` | Height of the map in pixels |
 | `title` | Radiation / Strahlung | Card title |
