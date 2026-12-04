@@ -4,6 +4,14 @@
 
 All notable changes to Radiation Watch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-04
+
+### Fixed
+- Map card: the map showed "Access blocked" in Home Assistant because OpenStreetMap's tile servers refused the requests. The card now uses [basemap.de](https://basemap.de), the official web map of the German Federal Agency for Cartography and Geodesy (BKG): open data, no key, no Referer needed. It shows Germany only. In a dark theme the map is dark as well.
+
+### Added
+- Map card: a short explanation of the thresholds below the legend. Turn it off with `show_explanation: false`.
+
 ## [0.1.0] - 2026-12-04
 
 ### Added

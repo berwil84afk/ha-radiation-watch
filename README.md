@@ -68,10 +68,11 @@ type: custom:radiation-map-card
 | `height` | `400` | Height of the map in pixels |
 | `title` | Radiation / Strahlung | Card title |
 | `show_stations` | `true` | Show your probes as buttons below the map; a click jumps to the probe |
+| `show_explanation` | `true` | Show a short explanation of the thresholds below the legend |
 
 Click a probe for its value, cosmic and terrestrial share, measurement period, height and distance. Your own probes have a blue ring; their popup has a **History** button that opens the sensor. In the top right the card shows the highest value on the map. The map follows the light or dark theme of Home Assistant.
 
-The map uses [Leaflet](https://leafletjs.com/) and [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster), shipped with the integration, and map tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright).
+The map uses [Leaflet](https://leafletjs.com/) and [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster), shipped with the integration, and the official web map [basemap.de](https://basemap.de) (© GeoBasis-DE / BKG, CC BY 4.0). basemap.de covers Germany only, so neighbouring countries stay blank.
 
 ## Data source
 

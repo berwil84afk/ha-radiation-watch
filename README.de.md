@@ -68,10 +68,11 @@ type: custom:radiation-map-card
 | `height` | `400` | Höhe der Karte in Pixeln |
 | `title` | Strahlung | Titel der Karte |
 | `show_stations` | `true` | Deine Messstellen als Knöpfe unter der Karte; ein Klick springt zur Messstelle |
+| `show_explanation` | `true` | Eine kurze Erklärung der Schwellen unter der Legende |
 
 Ein Klick auf eine Messstelle zeigt Wert, kosmischen Anteil, Anteil aus dem Boden, Messzeitraum, Höhe und Entfernung. Deine eigenen Messstellen haben einen blauen Ring; ihr Popup hat einen Knopf **Verlauf**, der den Sensor öffnet. Oben rechts steht der höchste Wert auf der Karte. Die Karte folgt dem hellen oder dunklen Design von Home Assistant.
 
-Die Karte nutzt [Leaflet](https://leafletjs.com/) und [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster), die mit der Integration ausgeliefert werden, und Kartenkacheln von [OpenStreetMap](https://www.openstreetmap.org/copyright).
+Die Karte nutzt [Leaflet](https://leafletjs.com/) und [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster), die mit der Integration ausgeliefert werden, und die amtliche Webkarte [basemap.de](https://basemap.de) (© GeoBasis-DE / BKG, CC BY 4.0). basemap.de zeigt nur Deutschland, die Nachbarländer bleiben leer.
 
 ## Datenquelle
 

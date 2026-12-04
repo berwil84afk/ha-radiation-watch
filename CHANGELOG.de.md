@@ -4,6 +4,14 @@
 
 Alle nennenswerten Änderungen an Radiation Watch. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionen folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.1.1] - 2026-12-04
+
+### Behoben
+- Kartenkarte: Die Karte zeigte in Home Assistant „Access blocked“, weil die Kachelserver von OpenStreetMap die Anfragen abgelehnt haben. Die Karte nutzt jetzt [basemap.de](https://basemap.de), die amtliche Webkarte des Bundesamts für Kartographie und Geodäsie (BKG): offene Daten, ohne Schlüssel und ohne Referer. Sie zeigt nur Deutschland. Im dunklen Design ist auch die Karte dunkel.
+
+### Neu
+- Kartenkarte: eine kurze Erklärung der Schwellen unter der Legende. Mit `show_explanation: false` blendest du sie aus.
+
 ## [0.1.0] - 2026-12-04
 
 ### Neu

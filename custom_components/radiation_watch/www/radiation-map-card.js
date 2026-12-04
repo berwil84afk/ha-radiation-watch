@@ -2,7 +2,7 @@
  * Radiation Watch map card: all probes of the BfS ODL network on a map,
  * coloured by the thresholds of the integration.
  */
-const RW_VERSION = "0.1.0";
+const RW_VERSION = "0.1.1";
 const RW_STATIC = "/radiation_watch/static";
 const RW_COLORS = { normal: "#2e9d4f", elevated: "#e8b400", high: "#ef7b10", alert: "#d32f2f", off: "#9aa0a6" };
 const RW_REFRESH_MS = 5 * 60 * 1000;
@@ -25,6 +25,8 @@ const RW_TEXT = {
     source: "Data: Bundesamt für Strahlenschutz (ODL network), Datenlizenz Deutschland – Namensnennung 2.0",
     view: "View", view_cluster: "Germany, grouped", view_radius: "Around home",
     radius: "Radius (km)", height_px: "Height (px)", card_title: "Title", show_stations: "Show my probes below the map",
+    show_explanation: "Explain the thresholds below the legend",
+    explain: "Normal in Germany is about {low}–{top} µSv/h, a little more in the mountains. Rain can raise the value above {el} for a few hours because it washes natural radon out of the air. The thresholds are a guide, not an official warning: the BfS compares each probe with its own usual value.",
   },
   de: {
     title: "Strahlung",
@@ -43,6 +45,8 @@ const RW_TEXT = {
     source: "Daten: Bundesamt für Strahlenschutz (ODL-Messnetz), Datenlizenz Deutschland – Namensnennung 2.0",
     view: "Ansicht", view_cluster: "Deutschland, gebündelt", view_radius: "Umkreis um Zuhause",
     radius: "Radius (km)", height_px: "Höhe (px)", card_title: "Titel", show_stations: "Meine Messstellen unter der Karte zeigen",
+    show_explanation: "Schwellen unter der Legende erklären",
+    explain: "Normal sind in Deutschland etwa {low}–{top} µSv/h, im Gebirge etwas mehr. Regen kann den Wert für einige Stunden über {el} heben, weil er natürliches Radon aus der Luft wäscht. Die Schwellen sind eine Orientierung, keine amtliche Warnung: Das BfS vergleicht jede Messstelle mit ihrem eigenen üblichen Wert.",
   },
 };
 
@@ -105,9 +109,11 @@ class RadiationMapCard extends HTMLElement {
         { name: "radius", selector: { number: { min: 10, max: 500, step: 10, mode: "box", unit_of_measurement: "km" } } },
         { name: "height", selector: { number: { min: 200, max: 1200, step: 20, mode: "box", unit_of_measurement: "px" } } },
         { name: "show_stations", selector: { boolean: {} } },
+        { name: "show_explanation", selector: { boolean: {} } },
       ],
       computeLabel: (schema, hass) => rwText(hass, {
         title: "card_title", view: "view", radius: "radius", height: "height_px", show_stations: "show_stations",
+        show_explanation: "show_explanation",
       }[schema.name] || schema.name),
     };
   }
@@ -120,6 +126,7 @@ class RadiationMapCard extends HTMLElement {
       radius: Number(config.radius) > 0 ? Number(config.radius) : 100,
       height: Number(config.height) > 0 ? Number(config.height) : 400,
       show_stations: config.show_stations !== false,
+      show_explanation: config.show_explanation !== false,
       title: config.title,
     };
     const prev = this._viewKey;
@@ -136,16 +143,16 @@ class RadiationMapCard extends HTMLElement {
     if (first) this._init();
     if (dark !== this._dark) {
       this._dark = dark;
-      this._root?.querySelector(".map")?.classList.toggle("dark", !!dark);
+      this._setTiles();
     }
   }
 
   getCardSize() {
-    return Math.ceil((this._config?.height || 400) / 50) + 3;
+    return Math.ceil((this._config?.height || 400) / 50) + (this._config?.show_explanation === false ? 3 : 4);
   }
 
   getGridOptions() {
-    return { columns: 12, min_columns: 6, rows: Math.ceil((this._config?.height || 400) / 56) + 3, min_rows: 6 };
+    return { columns: 12, min_columns: 6, rows: Math.ceil((this._config?.height || 400) / 56) + (this._config?.show_explanation === false ? 3 : 4), min_rows: 6 };
   }
 
   connectedCallback() {
@@ -177,10 +184,10 @@ class RadiationMapCard extends HTMLElement {
         <div class="map"></div>
         <div class="mine"></div>
         <div class="legend"></div>
+        <div class="explain"></div>
         <div class="src">${rwEscape(this._t("source"))}</div>
       </ha-card>`;
     this._root.querySelector(".title").textContent = this._config.title || this._t("title");
-    this._root.querySelector(".map").classList.toggle("dark", !!this._dark);
     this._applyHeight();
     this._renderLegend();
     new ResizeObserver(() => this._map?.invalidateSize()).observe(this._root.querySelector(".map"));
@@ -195,6 +202,8 @@ class RadiationMapCard extends HTMLElement {
     if (title && this._hass) title.textContent = this._config.title || this._t("title");
     const mine = this._root.querySelector(".mine");
     if (mine) mine.hidden = !this._config.show_stations;
+    const explain = this._root.querySelector(".explain");
+    if (explain) explain.hidden = !this._config.show_explanation;
   }
 
   async _setup() {
@@ -206,13 +215,34 @@ class RadiationMapCard extends HTMLElement {
     }
     const L = this._L;
     this._map = L.map(this._root.querySelector(".map"), { zoomControl: true, attributionControl: true, zoomSnap: 0.25 });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 18,
-      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
-    }).addTo(this._map);
+    this._setTiles();
     this._map.setView([51.2, 10.4], 6);
     await this._load();
     this._startTimer();
+  }
+
+  // basemap.de of the German Federal Agency for Cartography and Geodesy (BKG):
+  // open data without key, and no Referer needed, which Home Assistant does not
+  // send. OpenStreetMap blocked the card in Home Assistant ("Access blocked"),
+  // and CARTO asks for an API key without a Referer.
+  // It covers Germany only, which fits the ODL network.
+  _setTiles() {
+    if (!this._map) return;
+    const style = this._dark ? "grau" : "farbe";
+    this._root.querySelector(".map").classList.toggle("dark", !!this._dark);
+    if (this._tiles?.options.rwStyle === style) return;
+    if (this._tiles) this._map.removeLayer(this._tiles);
+    this._tiles = this._L.tileLayer(
+      `https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_${style}/default/GLOBAL_WEBMERCATOR/{z}/{y}/{x}.png`,
+      {
+        rwStyle: style,
+        maxNativeZoom: 18,
+        maxZoom: 19,
+        attribution:
+          `© <a href="https://basemap.de" target="_blank" rel="noreferrer">GeoBasis-DE / BKG</a> (${new Date().getFullYear()}) ` +
+          '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>',
+      },
+    ).addTo(this._map);
   }
 
   _startTimer() {
@@ -279,6 +309,9 @@ class RadiationMapCard extends HTMLElement {
     this._root.querySelector(".legend").innerHTML =
       items.map(([k, range]) => `<span><i style="background:${RW_COLORS[k]}"></i>${this._t(k)} ${range}</span>`).join("") +
       `<span>${this._t("unit")}</span>`;
+    const explain = this._root.querySelector(".explain");
+    explain.textContent = this._t("explain", { low: this._fmt(0.05, 2), top: this._fmt(0.18, 2), el: f(th.elevated) });
+    explain.hidden = !this._config.show_explanation;
   }
 
   _popup(s, own) {
@@ -367,8 +400,9 @@ class RadiationMapCard extends HTMLElement {
     }
     if (fit && !this._fitted) {
       this._fitted = true;
-      if (this._circle) map.fitBounds(this._circle.getBounds(), { padding: [10, 10] });
-      else map.fitBounds([[47.2, 5.8], [55.1, 15.1]]);
+      map.invalidateSize();
+      if (this._circle) map.fitBounds(this._circle.getBounds(), { padding: [10, 10], animate: false });
+      else map.fitBounds([[47.2, 5.8], [55.1, 15.1]], { animate: false });
     }
 
     const active = shown.filter((s) => s.a && s.v != null);
@@ -420,8 +454,13 @@ class RadiationMapCard extends HTMLElement {
       .worst b { display: block; font-size: 20px; font-weight: 500; }
       .msg { margin: 0 16px 10px; padding: 8px 10px; border-radius: 8px; font-size: 13px;
         background: rgba(var(--rgb-warning-color, 255, 166, 0), .15); color: var(--primary-text-color); }
-      .map { flex: 1 1 auto; min-height: 200px; z-index: 0; background: var(--secondary-background-color); }
-      .map.dark .leaflet-tile-pane { filter: brightness(.75) contrast(1.1) saturate(.8); }
+      .map { flex: 1 1 auto; min-height: 200px; z-index: 0; background: #f4f4f2; }
+      .map.dark { background: #1f2124; }
+      /* basemap.de has no dark style: the grey style, inverted. */
+      .map.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9); }
+      .map.dark .leaflet-control-attribution { background: rgba(31, 33, 36, .8); color: #aaa; }
+      .map.dark .leaflet-control-attribution a { color: #8ab4f8; }
+      .map.dark .leaflet-bar a { background: #2b2e33; color: #e7e9ec; border-bottom-color: #44474d; }
       .mine { display: flex; gap: 8px; padding: 10px 16px 0; overflow-x: auto; }
       .mine[hidden] { display: none; }
       .chip { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; border: 1px solid var(--divider-color);
@@ -432,6 +471,8 @@ class RadiationMapCard extends HTMLElement {
       .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px 16px 4px; font-size: 12px; color: var(--secondary-text-color); }
       .legend span { display: inline-flex; align-items: center; gap: 5px; }
       .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+      .explain { padding: 2px 16px 6px; font-size: 11px; line-height: 1.45; color: var(--secondary-text-color); }
+      .explain[hidden] { display: none; }
       .src { padding: 0 16px 12px; font-size: 11px; color: var(--secondary-text-color); }
       .pop { font-family: var(--paper-font-body1_-_font-family, inherit); }
       .pop b { font-size: 14px; }
