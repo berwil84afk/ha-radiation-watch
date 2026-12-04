@@ -1,0 +1,14 @@
+# Changelog
+
+**English** · [Deutsch](CHANGELOG.de.md)
+
+All notable changes to Radiation Watch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-04
+
+### Added
+- Probes of the BfS ODL network as devices: dose rate in μSv/h with cosmic and terrestrial share, level (normal, elevated, high, alert) and an "elevated" binary sensor for automations.
+- Setup with the probes sorted by distance from home; the nearest working probe is preselected. Probes and thresholds can be changed in the options.
+- Thresholds 0.20 / 0.50 / 1.0 μSv/h by default.
+- One request every 10 minutes for all probes.
+- Map card `radiation-map-card`: all of Germany with grouped probes showing the highest value in each group, or a radius around home; own probes highlighted, popup with details and a history button, light and dark theme, German and English.

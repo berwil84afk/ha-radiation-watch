@@ -1,0 +1,22 @@
+{
+  "entity": {
+    "sensor": {
+      "dose_rate": { "default": "mdi:radioactive" },
+      "level": {
+        "default": "mdi:radioactive",
+        "state": {
+          "normal": "mdi:shield-check",
+          "elevated": "mdi:alert-circle-outline",
+          "high": "mdi:alert",
+          "alert": "mdi:radioactive"
+        }
+      }
+    },
+    "binary_sensor": {
+      "elevated": {
+        "default": "mdi:radioactive-off",
+        "state": { "on": "mdi:radioactive" }
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Radiation Watch",
+        "description": "Wähle eine oder mehrere Messstellen des ODL-Messnetzes des Bundesamts für Strahlenschutz (BfS). Die Liste ist nach Entfernung von deinem Zuhause sortiert; tippe einen Namen oder eine PLZ, um zu suchen. Ab jedem Schwellwert beginnt die nächste Stufe.",
+        "data": {
+          "stations": "Messstellen",
+          "elevated": "Erhöht ab",
+          "high": "Deutlich erhöht ab",
+          "alert": "Auffällig ab"
+        },
+        "data_description": {
+          "stations": "Jede Messstelle wird ein Gerät mit Ortsdosisleistung, Stufe und einem Sensor „Erhöht“.",
+          "elevated": "Der normale Hintergrund liegt in Deutschland bei etwa 0,05 bis 0,18 µSv/h. Regen kann ihn für einige Stunden anheben."
+        }
+      }
+    },
+    "error": {
+      "no_station": "Wähle mindestens eine Messstelle.",
+      "thresholds_order": "Die Schwellwerte müssen steigen: erhöht < deutlich erhöht < auffällig."
+    },
+    "abort": {
+      "cannot_connect": "Der Dienst des BfS ist nicht erreichbar. Versuche es später noch einmal.",
+      "single_instance_allowed": "Radiation Watch ist schon eingerichtet. Die Messstellen änderst du in den Optionen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Radiation Watch",
+        "description": "Messstellen und Schwellwerte ändern. Die Liste ist nach Entfernung von deinem Zuhause sortiert.",
+        "data": {
+          "stations": "Messstellen",
+          "elevated": "Erhöht ab",
+          "high": "Deutlich erhöht ab",
+          "alert": "Auffällig ab"
+        }
+      }
+    },
+    "error": {
+      "no_station": "Wähle mindestens eine Messstelle.",
+      "thresholds_order": "Die Schwellwerte müssen steigen: erhöht < deutlich erhöht < auffällig."
+    },
+    "abort": {
+      "cannot_connect": "Der Dienst des BfS ist nicht erreichbar. Versuche es später noch einmal."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "dose_rate": {
+        "name": "Ortsdosisleistung",
+        "state_attributes": {
+          "cosmic": { "name": "Kosmischer Anteil" },
+          "terrestrial": { "name": "Anteil aus dem Boden" },
+          "measurement_start": { "name": "Messbeginn" },
+          "measurement_end": { "name": "Messende" },
+          "validated": { "name": "Geprüft" },
+          "station_id": { "name": "Messstellen-ID" },
+          "station_status": { "name": "Status der Messstelle" },
+          "height": { "name": "Höhe über NN" },
+          "distance": { "name": "Entfernung" }
+        }
+      },
+      "level": {
+        "name": "Stufe",
+        "state": {
+          "normal": "Normal",
+          "elevated": "Erhöht",
+          "high": "Deutlich erhöht",
+          "alert": "Auffällig"
+        }
+      }
+    },
+    "binary_sensor": {
+      "elevated": { "name": "Erhöht" }
+    }
+  }
+}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radiation Watch – card preview</title>
+<style>
+  body { margin: 0; font-family: Roboto, "Segoe UI", system-ui, sans-serif; background: #f0f2f5; color: #1c1f24;
+    --primary-text-color: #1c1f24; --secondary-text-color: #6b7280; --divider-color: #e3e6ea;
+    --primary-color: #03a9f4; --card-background-color: #fff; --secondary-background-color: #e5e7eb; }
+  body.dark { background: #111418; color: #e7e9ec; --primary-text-color: #e7e9ec; --secondary-text-color: #9aa3ad;
+    --divider-color: #2c323a; --card-background-color: #1c2026; --secondary-background-color: #22272e; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; font-size: 13px; align-items: center; }
+  .bar select, .bar button { font: inherit; padding: 5px 10px; border-radius: 14px; border: 1px solid var(--divider-color);
+    background: var(--card-background-color); color: inherit; cursor: pointer; }
+  ha-card { display: block; background: var(--card-background-color); border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.12); color: var(--primary-text-color); }
+  ha-icon::before { content: "⌂"; font-size: 16px; color: #fff; }
+  #log { font-size: 12px; color: var(--secondary-text-color); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <select id="view"><option value="cluster">gebündelt</option><option value="radius">Umkreis 100 km</option></select>
+    <select id="home">
+      <option value="51.31,9.48">Kassel</option><option value="49.77,10.82">Pommersfelden</option>
+      <option value="52.52,13.40">Berlin</option><option value="47.66,8.00">Herrischried</option>
+    </select>
+    <select id="lang"><option>de</option><option>en</option></select>
+    <button id="dark">Hell/Dunkel</button>
+    <button id="test">Testwerte</button>
+    <button id="fail">BfS-Ausfall</button>
+  </div>
+  <div id="slot"></div>
+  <div id="log"></div>
+</div>
+<script>
+const BFS = "https://www.imis.bfs.de/ogc/opendata/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=opendata:odlinfo_odl_1h_latest&outputFormat=application/json";
+const state = { test: false, fail: false, dark: false };
+let features = null;
+
+async function bfs() {
+  if (!features) features = (await (await fetch(BFS)).json()).features;
+  return features;
+}
+
+function dist(a, b) {
+  const R = 6371, r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+// Same shape as websocket.station_payload in the integration.
+async function callWS(msg) {
+  if (msg.type !== "radiation_watch/map") throw { code: "unknown_command", message: msg.type };
+  if (state.fail) throw { code: "not_loaded", message: "Radiation Watch is not set up" };
+  const home = [hass.config.latitude, hass.config.longitude];
+  const stations = (await bfs()).map((f) => {
+    const p = f.properties;
+    return { id: p.id, n: p.name, p: p.plz, la: f.geometry.coordinates[1], lo: f.geometry.coordinates[0],
+      v: p.value, c: p.value_cosmic, t: p.value_terrestrial, a: p.site_status !== 2 && p.value != null,
+      st: p.site_status_text, s: p.start_measure, e: p.end_measure, h: p.height_above_sea, ok: p.validated === 1 };
+  });
+  if (state.test) {
+    // Fake raised values to see every colour: near home and in a few other places.
+    const near = stations.filter((s) => s.a).sort((a, b) => dist(home, [a.la, a.lo]) - dist(home, [b.la, b.lo]));
+    near[3].v = 0.31; near[6].v = 0.74; near[9].v = 1.42;
+    stations.filter((s) => s.a && s.p?.startsWith("2")).slice(0, 3).forEach((s, i) => (s.v = [0.27, 0.61, 1.12][i]));
+  }
+  const own = {};
+  stations.filter((s) => s.a).sort((a, b) => dist(home, [a.la, a.lo]) - dist(home, [b.la, b.lo]))
+    .slice(0, 2).forEach((s) => (own[s.id] = `sensor.odl_${s.id.toLowerCase()}_dose_rate`));
+  document.getElementById("log").textContent = `callWS: ${stations.length} Stationen, eigene: ${Object.keys(own).join(", ")}`;
+  return { thresholds: { elevated: 0.2, high: 0.5, alert: 1.0 }, own, ok: true, fetched: new Date().toISOString(), stations };
+}
+
+const hass = {
+  locale: { language: "de" }, language: "de", themes: { darkMode: false },
+  config: { latitude: 51.31, longitude: 9.48 }, callWS,
+};
+
+function mount() {
+  const slot = document.getElementById("slot");
+  slot.innerHTML = "";
+  const card = document.createElement("radiation-map-card");
+  card.setConfig({ view: document.getElementById("view").value, radius: 100 });
+  slot.appendChild(card);
+  card.hass = { ...hass, themes: { darkMode: state.dark } };
+  card.addEventListener("hass-more-info", (e) => {
+    document.getElementById("log").textContent = `hass-more-info: ${e.detail.entityId}`;
+  });
+}
+
+document.getElementById("view").onchange = mount;
+document.getElementById("home").onchange = (e) => {
+  const [la, lo] = e.target.value.split(",").map(Number);
+  hass.config = { latitude: la, longitude: lo };
+  mount();
+};
+document.getElementById("lang").onchange = (e) => { hass.locale = { language: e.target.value }; hass.language = e.target.value; mount(); };
+document.getElementById("dark").onclick = () => { state.dark = !state.dark; document.body.classList.toggle("dark", state.dark); mount(); };
+document.getElementById("test").onclick = () => { state.test = !state.test; mount(); };
+document.getElementById("fail").onclick = () => { state.fail = !state.fail; mount(); };
+
+const s = document.createElement("script");
+s.src = "/radiation_watch/radiation-map-card.js";
+s.onload = mount;
+document.head.appendChild(s);
+</script>
+</body>
+</html>

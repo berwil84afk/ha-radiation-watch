@@ -1,0 +1,79 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Radiation Watch",
+        "description": "Choose one or more probes of the ODL network of the German Federal Office for Radiation Protection (BfS). The list is sorted by distance from your home; type a name or postcode to search. Above each threshold the next level starts.",
+        "data": {
+          "stations": "Probes",
+          "elevated": "Elevated from",
+          "high": "High from",
+          "alert": "Alert from"
+        },
+        "data_description": {
+          "stations": "Each probe becomes a device with dose rate, level and an \"elevated\" sensor.",
+          "elevated": "Normal background in Germany is about 0.05 to 0.18 µSv/h. Rain can raise it for a few hours."
+        }
+      }
+    },
+    "error": {
+      "no_station": "Choose at least one probe.",
+      "thresholds_order": "The thresholds must rise: elevated < high < alert."
+    },
+    "abort": {
+      "cannot_connect": "The BfS service cannot be reached. Try again later.",
+      "single_instance_allowed": "Radiation Watch is already set up. Change the probes in its options."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Radiation Watch",
+        "description": "Change the probes and the thresholds. The list is sorted by distance from your home.",
+        "data": {
+          "stations": "Probes",
+          "elevated": "Elevated from",
+          "high": "High from",
+          "alert": "Alert from"
+        }
+      }
+    },
+    "error": {
+      "no_station": "Choose at least one probe.",
+      "thresholds_order": "The thresholds must rise: elevated < high < alert."
+    },
+    "abort": {
+      "cannot_connect": "The BfS service cannot be reached. Try again later."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "dose_rate": {
+        "name": "Dose rate",
+        "state_attributes": {
+          "cosmic": { "name": "Cosmic share" },
+          "terrestrial": { "name": "Terrestrial share" },
+          "measurement_start": { "name": "Measurement start" },
+          "measurement_end": { "name": "Measurement end" },
+          "validated": { "name": "Validated" },
+          "station_id": { "name": "Probe ID" },
+          "station_status": { "name": "Probe status" },
+          "height": { "name": "Height above sea level" },
+          "distance": { "name": "Distance" }
+        }
+      },
+      "level": {
+        "name": "Level",
+        "state": {
+          "normal": "Normal",
+          "elevated": "Elevated",
+          "high": "High",
+          "alert": "Alert"
+        }
+      }
+    },
+    "binary_sensor": {
+      "elevated": { "name": "Elevated" }
+    }
+  }
+}
