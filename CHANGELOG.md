@@ -4,6 +4,17 @@
 
 All notable changes to Radiation Watch. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-21
+
+### Added
+- New device **ODL overview** with the highest dose rate and the highest level of your chosen probes, an "any elevated" binary sensor for one automation for all probes, and the highest dose rate in Germany for information (no level, as some probes on granite are always above the first threshold).
+
+### Changed
+- Radiation Watch is now in the HACS default list. You no longer need to add it as a custom repository; existing installations keep working.
+
+### Fixed
+- Map card: the settings are now fully in your language (the view choice showed German and English at once), and units are no longer shown twice.
+
 ## [0.1.2] - 2026-12-04
 
 ### Changed

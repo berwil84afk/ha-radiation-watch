@@ -30,6 +30,30 @@ Für jede gewählte Messstelle ein Gerät mit (die Entitäts-IDs richten sich na
 | `sensor.odl_<name>_level` | `normal`, `elevated` (erhöht), `high` (deutlich erhöht) oder `alert` (auffällig), nach deinen Schwellwerten. |
 | `binary_sensor.odl_<name>_elevated` | An ab der Stufe „erhöht“. Nutze ihn in einer Automation, etwa für eine Benachrichtigung. |
 
+Dazu kommt ein Gerät **ODL Übersicht** (englisch `ODL overview`):
+
+| Entität | Bedeutung |
+|---|---|
+| `sensor.odl_overview_highest_dose_rate` | Höchste Ortsdosisleistung deiner gewählten Messstellen. Attribute: welche Messstelle, ihre Entfernung, aktive und gewählte Messstellen. Defekte Messstellen zählen nicht. |
+| `sensor.odl_overview_highest_level` | Höchste Stufe deiner gewählten Messstellen. |
+| `binary_sensor.odl_overview_any_elevated` | An, solange irgendeine gewählte Messstelle mindestens „erhöht“ ist. Eine Automation für alle Messstellen. |
+| `sensor.odl_overview_highest_dose_rate_in_germany` | Höchster Wert aller Messstellen in Deutschland im Regelbetrieb, zur Information. Attribute: welche Messstelle, ihre Entfernung, Median aller Messstellen. Er hat bewusst keine Stufe: Einige Messstellen auf Granit liegen immer über 0,20 μSv/h. |
+
+Beispiel-Automation (in einer deutschen Installation heißen die IDs etwa `binary_sensor.odl_ubersicht_irgendwo_erhoht` und `sensor.odl_ubersicht_hochste_ortsdosisleistung`, ersetze sie dann):
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.odl_overview_any_elevated
+    to: "on"
+actions:
+  - action: notify.notify
+    data:
+      message: >-
+        Ortsdosisleistung erhöht: {{ states('sensor.odl_overview_highest_dose_rate') }} μSv/h
+        bei {{ state_attr('sensor.odl_overview_highest_dose_rate', 'station_name') }}
+```
+
 Die Werte kommen alle 10 Minuten mit einer Abfrage für alle Messstellen (etwa 80 KB). Das BfS veröffentlicht einmal pro Stunde neue Werte. Ist der Dienst nicht erreichbar, sind die Entitäten bis zum nächsten erfolgreichen Abruf nicht verfügbar.
 
 ## Stufen

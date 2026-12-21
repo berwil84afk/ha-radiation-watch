@@ -4,6 +4,17 @@
 
 Alle nennenswerten Änderungen an Radiation Watch. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionen folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.2.0] - 2026-12-21
+
+### Hinzugefügt
+- Neues Gerät **ODL Übersicht** mit der höchsten Ortsdosisleistung und der höchsten Stufe deiner gewählten Messstellen, einem Sensor „Irgendwo erhöht“ für eine Automation über alle Messstellen und dem höchsten Wert in Deutschland zur Information (ohne Stufe, weil einige Messstellen auf Granit immer über der ersten Schwelle liegen).
+
+### Geändert
+- Radiation Watch ist jetzt in der Standardliste von HACS. Du musst es nicht mehr als benutzerdefiniertes Repository eintragen; bestehende Installationen laufen weiter.
+
+### Behoben
+- Kartenkarte: Die Einstellungen sind jetzt ganz in deiner Sprache (die Auswahl der Ansicht zeigte Deutsch und Englisch zugleich), und Einheiten stehen nicht mehr doppelt da.
+
 ## [0.1.2] - 2026-12-04
 
 ### Geändert

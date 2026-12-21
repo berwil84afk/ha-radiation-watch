@@ -30,6 +30,30 @@ For every probe you choose, a device with (the entity IDs follow the language of
 | `sensor.odl_<name>_level` | `normal`, `elevated`, `high` or `alert`, by your thresholds. |
 | `binary_sensor.odl_<name>_elevated` | On from the level `elevated` upwards. Use it in an automation, for example to send a notification. |
 
+In addition there is one device **ODL overview** (German `ODL Übersicht`):
+
+| Entity | Meaning |
+|---|---|
+| `sensor.odl_overview_highest_dose_rate` | Highest dose rate of your chosen probes. Attributes: which probe, its distance, active and chosen probes. Defect probes don't count. |
+| `sensor.odl_overview_highest_level` | Highest level of your chosen probes. |
+| `binary_sensor.odl_overview_any_elevated` | On while any chosen probe is `elevated` or above. One automation for all probes. |
+| `sensor.odl_overview_highest_dose_rate_in_germany` | Highest value of all probes in Germany in regular operation, for information. Attributes: which probe, its distance, median of all probes. It has no level on purpose: a few probes on granite are always above 0.20 μSv/h. |
+
+Example automation:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.odl_overview_any_elevated
+    to: "on"
+actions:
+  - action: notify.notify
+    data:
+      message: >-
+        Dose rate elevated: {{ states('sensor.odl_overview_highest_dose_rate') }} μSv/h
+        at {{ state_attr('sensor.odl_overview_highest_dose_rate', 'station_name') }}
+```
+
 Values are fetched every 10 minutes in one request for all probes (about 80 KB). The BfS publishes new values once an hour. If the service cannot be reached, the entities become unavailable until the next successful update.
 
 ## Levels

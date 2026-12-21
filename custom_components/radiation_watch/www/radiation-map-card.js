@@ -2,7 +2,7 @@
  * Radiation Watch map card: all probes of the BfS ODL network on a map,
  * coloured by the thresholds of the integration.
  */
-const RW_VERSION = "0.1.2";
+const RW_VERSION = "0.2.0";
 const RW_STATIC = "/radiation_watch/static";
 const RW_COLORS = { normal: "#2e9d4f", elevated: "#e8b400", high: "#ef7b10", alert: "#d32f2f", off: "#9aa0a6" };
 const RW_REFRESH_MS = 5 * 60 * 1000;
@@ -24,7 +24,7 @@ const RW_TEXT = {
     history: "History", home: "Home", unit: "values in µSv/h",
     source: "Data: Bundesamt für Strahlenschutz (ODL network), Datenlizenz Deutschland – Namensnennung 2.0",
     view: "View", view_cluster: "Germany, grouped", view_radius: "Around home",
-    radius: "Radius (km)", height_px: "Height (px)", card_title: "Title", show_stations: "Show my probes below the map",
+    radius: "Radius", height_px: "Height", card_title: "Title", show_stations: "Show my probes below the map",
     show_explanation: "Explain the thresholds below the legend",
     zoom: "Zoom in on home (levels, Germany view)",
     explain: "Normal in Germany is about {low}–{top} µSv/h, a little more in the mountains. Rain can raise the value above {el} for a few hours because it washes natural radon out of the air. The thresholds are a guide, not an official warning: the BfS compares each probe with its own usual value.",
@@ -45,7 +45,7 @@ const RW_TEXT = {
     history: "Verlauf", home: "Zuhause", unit: "Werte in µSv/h",
     source: "Daten: Bundesamt für Strahlenschutz (ODL-Messnetz), Datenlizenz Deutschland – Namensnennung 2.0",
     view: "Ansicht", view_cluster: "Deutschland, gebündelt", view_radius: "Umkreis um Zuhause",
-    radius: "Radius (km)", height_px: "Höhe (px)", card_title: "Titel", show_stations: "Meine Messstellen unter der Karte zeigen",
+    radius: "Radius", height_px: "Höhe", card_title: "Titel", show_stations: "Meine Messstellen unter der Karte zeigen",
     show_explanation: "Schwellen unter der Legende erklären",
     zoom: "Auf Zuhause zoomen (Stufen, Deutschland-Ansicht)",
     explain: "Normal sind in Deutschland etwa {low}–{top} µSv/h, im Gebirge etwas mehr. Regen kann den Wert für einige Stunden über {el} heben, weil er natürliches Radon aus der Luft wäscht. Die Schwellen sind eine Orientierung, keine amtliche Warnung: Das BfS vergleicht jede Messstelle mit ihrem eigenen üblichen Wert.",
@@ -98,14 +98,16 @@ class RadiationMapCard extends HTMLElement {
   }
 
   static getConfigForm() {
+    // The form is built without hass; take the language from the Home Assistant frontend instead.
+    const hass = document.querySelector("home-assistant")?.hass;
     return {
       schema: [
         { name: "title", selector: { text: {} } },
         {
           name: "view",
           selector: { select: { mode: "dropdown", options: [
-            { value: "cluster", label: "Deutschland, gebündelt / Germany, grouped" },
-            { value: "radius", label: "Umkreis um Zuhause / Around home" },
+            { value: "cluster", label: rwText(hass, "view_cluster") },
+            { value: "radius", label: rwText(hass, "view_radius") },
           ] } },
         },
         { name: "zoom", selector: { number: { min: 0, max: 4, step: 0.5, mode: "box" } } },

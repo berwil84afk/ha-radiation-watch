@@ -14,7 +14,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.typing import ConfigType
 
 from . import websocket
-from .const import CARD_URL, DOMAIN, STATIC_URL, VERSION
+from .const import CARD_URL, DOMAIN, OVERVIEW_ID, STATIC_URL, VERSION
 from .coordinator import RadiationCoordinator
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
@@ -74,7 +74,7 @@ def _async_remove_stale_devices(
 ) -> None:
     """Drop the devices of probes that were removed in the options."""
     registry = dr.async_get(hass)
-    wanted = set(coordinator.station_ids)
+    wanted = {*coordinator.station_ids, OVERVIEW_ID}
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
         ids = {ident for domain, ident in device.identifiers if domain == DOMAIN}
         if not ids & wanted:

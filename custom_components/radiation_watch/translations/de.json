@@ -70,10 +70,43 @@
           "high": "Deutlich erhöht",
           "alert": "Auffällig"
         }
+      },
+      "highest_dose_rate": {
+        "name": "Höchste Ortsdosisleistung",
+        "state_attributes": {
+          "station_name": { "name": "Messstelle" },
+          "station_id": { "name": "Messstellen-ID" },
+          "distance": { "name": "Entfernung" },
+          "active_probes": { "name": "Aktive Messstellen" },
+          "chosen_probes": { "name": "Gewählte Messstellen" }
+        }
+      },
+      "highest_level": {
+        "name": "Höchste Stufe",
+        "state": {
+          "normal": "Normal",
+          "elevated": "Erhöht",
+          "high": "Deutlich erhöht",
+          "alert": "Auffällig"
+        }
+      },
+      "germany_highest": {
+        "name": "Höchster Wert Deutschland",
+        "state_attributes": {
+          "station_name": { "name": "Messstelle" },
+          "station_id": { "name": "Messstellen-ID" },
+          "distance": { "name": "Entfernung" },
+          "median": { "name": "Median Deutschland" },
+          "probes": { "name": "Messstellen im Regelbetrieb" }
+        }
       }
     },
     "binary_sensor": {
-      "elevated": { "name": "Erhöht" }
+      "elevated": { "name": "Erhöht" },
+      "any_elevated": { "name": "Irgendwo erhöht" }
     }
+  },
+  "device": {
+    "overview": { "name": "ODL Übersicht" }
   }
 }

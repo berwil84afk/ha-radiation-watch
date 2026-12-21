@@ -76,7 +76,8 @@ async def test_options_flow_changes_probes(hass: HomeAssistant, bfs) -> None:
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     devices = dr.async_get(hass)
-    assert len(dr.async_entries_for_config_entry(devices, entry.entry_id)) == 2
+    # two probes plus the overview device
+    assert len(dr.async_entries_for_config_entry(devices, entry.entry_id)) == 3
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
@@ -88,7 +89,9 @@ async def test_options_flow_changes_probes(hass: HomeAssistant, bfs) -> None:
 
     assert entry.options["stations"] == ["DEZ0002"]
     remaining = dr.async_entries_for_config_entry(devices, entry.entry_id)
-    assert [d.name for d in remaining] == ["ODL Zierenberg"]
+    probes = [d for d in remaining if (DOMAIN, "overview") not in d.identifiers]
+    assert [d.name for d in probes] == ["ODL Zierenberg"]
+    assert len(remaining) == 2
     assert hass.states.get("sensor.odl_baunatal_dose_rate") is None or (
         hass.states.get("sensor.odl_baunatal_dose_rate").state == "unavailable"
     )

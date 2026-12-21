@@ -11,7 +11,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import BfsClient, BfsError, Station
+from .api import STATUS_ACTIVE, BfsClient, BfsError, Station
 from .const import CONF_STATIONS, DOMAIN, UPDATE_INTERVAL
 from .thresholds import Thresholds
 
@@ -44,3 +44,16 @@ class RadiationCoordinator(DataUpdateCoordinator[dict[str, Station]]):
             raise UpdateFailed(str(err)) from err
         self.fetched_at = dt_util.utcnow()
         return data
+
+    def chosen_active(self) -> list[Station]:
+        """The chosen probes that deliver a value."""
+        data = self.data or {}
+        return [s for sid in self.station_ids if (s := data.get(sid)) and s.active]
+
+    def highest_chosen(self) -> Station | None:
+        """The chosen probe with the highest value, or None if none delivers one."""
+        return max(self.chosen_active(), key=lambda s: s.value, default=None)
+
+    def germany_regular(self) -> list[Station]:
+        """All probes in regular operation (no defect or test probes)."""
+        return [s for s in (self.data or {}).values() if s.status == STATUS_ACTIVE and s.value is not None]

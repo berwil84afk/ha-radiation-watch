@@ -70,10 +70,43 @@
           "high": "High",
           "alert": "Alert"
         }
+      },
+      "highest_dose_rate": {
+        "name": "Highest dose rate",
+        "state_attributes": {
+          "station_name": { "name": "Probe" },
+          "station_id": { "name": "Probe ID" },
+          "distance": { "name": "Distance" },
+          "active_probes": { "name": "Active probes" },
+          "chosen_probes": { "name": "Chosen probes" }
+        }
+      },
+      "highest_level": {
+        "name": "Highest level",
+        "state": {
+          "normal": "Normal",
+          "elevated": "Elevated",
+          "high": "High",
+          "alert": "Alert"
+        }
+      },
+      "germany_highest": {
+        "name": "Highest dose rate in Germany",
+        "state_attributes": {
+          "station_name": { "name": "Probe" },
+          "station_id": { "name": "Probe ID" },
+          "distance": { "name": "Distance" },
+          "median": { "name": "Median in Germany" },
+          "probes": { "name": "Probes in regular operation" }
+        }
       }
     },
     "binary_sensor": {
-      "elevated": { "name": "Elevated" }
+      "elevated": { "name": "Elevated" },
+      "any_elevated": { "name": "Any elevated" }
     }
+  },
+  "device": {
+    "overview": { "name": "ODL overview" }
   }
 }
