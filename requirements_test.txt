@@ -1,1 +1,3 @@
 pytest-homeassistant-custom-component
+# Temporary: habluetooth 10 does not work with the test package yet (recover_adapter missing). Remove once it has caught up.
+habluetooth<10
