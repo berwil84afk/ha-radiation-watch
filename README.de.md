@@ -8,7 +8,7 @@
   <picture><img src="https://img.shields.io/github/commit-activity/m/berwil84afk/ha-radiation-watch" alt="Commit activity"></picture>
   <a href="https://github.com/berwil84afk/ha-radiation-watch/issues"><img src="https://img.shields.io/github/issues/berwil84afk/ha-radiation-watch" alt="Issues"></a>
   <picture><img src="https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=Active%20installations&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.radiation_watch.total" alt="Active installations"></picture>
-  <a href="https://hacs.xyz/"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
+  <a href="https://hacs.xyz/"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS Default"></a>
   <picture><img src="https://img.shields.io/badge/Home%20Assistant-2025.2%2B-18BCF2.svg" alt="Home Assistant 2025.2+"></picture>
   <a href="https://github.com/berwil84afk/ha-radiation-watch/actions/workflows/validate.yml"><img src="https://github.com/berwil84afk/ha-radiation-watch/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
   <a href="https://buymeacoffee.com/berwil84afk"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
@@ -45,9 +45,20 @@ Die Schwellwerte änderst du in den Optionen. Sie sind eine Orientierung für de
 
 ## Installation
 
-1. In HACS dieses Repository als benutzerdefiniertes Repository vom Typ **Integration** hinzufügen.
-2. **Radiation Watch** installieren und Home Assistant neu starten.
-3. Unter **Einstellungen › Geräte & Dienste › Integration hinzufügen** **Radiation Watch** wählen.
+### HACS (empfohlen)
+
+Radiation Watch ist in der Standardliste von HACS.
+
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=berwil84afk&repository=ha-radiation-watch&category=integration)
+
+1. Klick auf den Knopf oben oder such in HACS nach **Radiation Watch**.
+2. Lade die Integration herunter und starte Home Assistant neu.
+3. Geh zu **Einstellungen › Geräte & Dienste › Integration hinzufügen** und wähle **Radiation Watch**.
+
+### Von Hand
+
+1. Kopiere den Ordner `custom_components/radiation_watch` nach `/config/custom_components/radiation_watch`.
+2. Starte Home Assistant neu und füge die Integration wie in Schritt 3 oben hinzu.
 
 ## Einrichtung
 
